@@ -1,7 +1,6 @@
 package com.jhttp;
 
 import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -42,7 +41,7 @@ public class App {
                 content = variable.readAllBytes();
             }
             String type = Files.probeContentType(Path.of(path));
-            response = String.format("HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %d\r\n\n", type, content.length);
+            response = String.format("HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %d\r\n", type, content.length);
         } else {
             try (InputStream notFound = App.class.getResourceAsStream("/404.html")) {
                 content = notFound.readAllBytes();
