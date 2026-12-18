@@ -2,6 +2,7 @@ package com.jhttp;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.ServerSocket;
@@ -28,23 +29,29 @@ public class App {
 
         OutputStream out = client.getOutputStream();
 
+        String[] parts = requestLine.split(" ");
+        String method = parts[0];
+        String path = parts[1].equals("/") ? "/index.html" : parts[1];
+        InputStream stream = method.equals("GET") && !path.contains("..") ? App.class.getResourceAsStream(path) : null;
+
         String response;
+        byte[] content;
 
-        if (requestLine.equals("GET / HTTP/1.1")) {
-            String status = "HTTP/1.1 200 OK";
-            String content = new String(App.class.getResourceAsStream("/index.html").readAllBytes());
-            int length = content.length();
-
-            response = String.format("%s\r\nContent-length: %d\r\n\r\n%s", status, length, content);
+        if (stream != null) {
+            try (InputStream variable = stream) {
+                content = variable.readAllBytes();
+            }
+            String type = Files.probeContentType(Path.of(path));
+            response = String.format("HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %d\r\n\n", type, content.length);
         } else {
-            String status = "HTTP/1.1 404 NOT FOUND";
-            String content = new String(App.class.getResourceAsStream("/404.html").readAllBytes());
-            int length = content.length();
-
-            response = String.format("%s\r\nContent-length: %d\r\n\r\n%s", status, length, content);
+            try (InputStream notFound = App.class.getResourceAsStream("/404.html")) {
+                content = notFound.readAllBytes();
+            }
+            response = String.format("HTTP/1.1 404 NOT FOUND\r\nContent-Length: %d\r\n", content.length);
         }
 
         out.write(response.getBytes());
+        out.write(content);
         out.flush();
     }
 }
