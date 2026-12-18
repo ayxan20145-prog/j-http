@@ -1,10 +1,13 @@
 package com.jhttp;
 
 import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class App {
     public static void main(String[] args) throws Exception {
@@ -30,7 +33,11 @@ public class App {
 
         OutputStream out = client.getOutputStream();
 
-        String response = "HTTP/1.1 200 OK\r\n\r\n";
+        String status = "HTTP/1.1 200 OK";
+        String content = new String(App.class.getResourceAsStream("/index.html").readAllBytes());
+        int length = content.length();
+
+        String response = String.format("%s\r\nContent-length: %d\r\n\r\n%s", status, length, content);
 
         out.write(response.getBytes());
         out.flush();
