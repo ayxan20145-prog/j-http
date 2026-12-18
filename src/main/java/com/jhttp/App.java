@@ -24,20 +24,25 @@ public class App {
 
     public static void handleConnection(Socket client) throws Exception {
         BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream()));
-
-        String line;
-
-        while ((line = reader.readLine()) != null && !line.isEmpty()) {
-            System.out.println(line);
-        }
+        String requestLine = reader.readLine();
 
         OutputStream out = client.getOutputStream();
 
-        String status = "HTTP/1.1 200 OK";
-        String content = new String(App.class.getResourceAsStream("/index.html").readAllBytes());
-        int length = content.length();
+        String response;
 
-        String response = String.format("%s\r\nContent-length: %d\r\n\r\n%s", status, length, content);
+        if (requestLine.equals("GET / HTTP/1.1")) {
+            String status = "HTTP/1.1 200 OK";
+            String content = new String(App.class.getResourceAsStream("/index.html").readAllBytes());
+            int length = content.length();
+
+            response = String.format("%s\r\nContent-length: %d\r\n\r\n%s", status, length, content);
+        } else {
+            String status = "HTTP/1.1 404 NOT FOUND";
+            String content = new String(App.class.getResourceAsStream("/404.html").readAllBytes());
+            int length = content.length();
+
+            response = String.format("%s\r\nContent-length: %d\r\n\r\n%s", status, length, content);
+        }
 
         out.write(response.getBytes());
         out.flush();
