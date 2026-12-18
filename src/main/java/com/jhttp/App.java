@@ -1,4 +1,4 @@
-package com.j-http;
+package com.jhttp;
 
 /**
  * Hello world!

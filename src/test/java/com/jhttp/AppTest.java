@@ -1,4 +1,4 @@
-package com.j-http;
+package com.jhttp;
 
 import junit.framework.Test;
 import junit.framework.TestCase;
